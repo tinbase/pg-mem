@@ -132,7 +132,10 @@ export class Decimal {
             digits = '0'.repeat(this.scale - digits.length + 1) + digits;
         }
         const cut = digits.length - this.scale;
-        const frac = digits.slice(cut).replace(/0+$/, '');
+        // strip trailing zeros with a loop: /0+$/ backtracks quadratically on 000…0001
+        let end = digits.length;
+        while (end > cut && digits.charCodeAt(end - 1) === 48 /* '0' */) { end--; }
+        const frac = digits.slice(cut, end);
         const intp = digits.slice(0, cut);
         return (neg ? '-' : '') + intp + (frac ? '.' + frac : '');
     }

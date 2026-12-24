@@ -563,7 +563,7 @@ class TextType extends TypeBase<string> {
                             }
                             return checkInt8(BigInt(s)).toString();
                         case DataType.decimal: {
-                            if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) && !/^nan$/i.test(s)) {
+                            if (!/^[+-]?(\d+(?:\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s) && !/^nan$/i.test(s)) {
                                 throw bad();
                             }
                             const d = Decimal.fromText(s);
@@ -576,7 +576,7 @@ class TextType extends TypeBase<string> {
                             if (/^nan$/i.test(s)) {
                                 return NaN;
                             }
-                            if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) {
+                            if (!/^[+-]?(\d+(?:\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) {
                                 throw bad();
                             }
                             return Number(s);
