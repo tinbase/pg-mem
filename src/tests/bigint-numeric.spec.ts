@@ -51,4 +51,24 @@ describe('bigint & numeric precision', () => {
         expect(one(`select 1.5 + 2.5 as r`).r).toBe(4);
         expect(one(`select 7 / 2 as r`).r).toBe(3);
     });
+
+    describe('long values stay fast', () => {
+        // the trailing-zero strip and the float check used regexes that backtracked quadratically
+        const fast = (f: () => void) => { const t = Date.now(); f(); expect(Date.now() - t).toBeLessThan(1000); };
+        it('numeric with a long run of fractional zeros', () => {
+            const v = '1.' + '0'.repeat(200000) + '1';
+            fast(() => expect(one(`select '${v}'::numeric::text as r`).r).toBe(v));
+        });
+        it('trailing fractional zeros are still dropped', () => {
+            expect(one(`select '1.2500'::numeric::text as r`).r).toBe('1.25');
+        });
+        it('a long malformed float is refused quickly', () => {
+            fast(() => expectQueryError(() => one(`select '${'1'.repeat(200000)}x'::float8 as r`), /invalid input syntax/));
+            fast(() => expectQueryError(() => one(`select '${'1'.repeat(200000)}x'::numeric as r`), /invalid input syntax/));
+        });
+        it('floats still parse', () => {
+            expect(one(`select '1.'::float8 as r`).r).toBe(1);
+            expect(one(`select '-.5e2'::float8 as r`).r).toBe(-50);
+        });
+    });
 });
